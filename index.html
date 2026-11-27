@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<!-- تحديد لغة الصفحة العربية واتجاه التصفح من اليمين إلى اليسار (RTL) وتفعيل الوضع الليلي -->
+<html lang="ar" dir="rtl" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <!-- ضبط العرض ليتناسب مع جميع شاشات الهواتف والأجهزة اللوحية والحواسيب بدون تمرير أفقي -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- عنوان الصفحة الذي يظهر في تبويب المتصفح -->
+    <title>مجرة عراقية | Mjra Iraqi</title>
+
+    <!-- =====================================================================
+         قسم الخطوط وتنسيقات Tailwind CSS:
+         تحميل خط Cairo العربي وتهيئة ألوان وخصائص Tailwind الأساسية.
+         ===================================================================== -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        /* إعداد خط Cairo كخط افتراضي وتفعيل النمط الليلي عبر الفئة dark */
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'sans-serif'],
+                    }
+                }
+            }
+        };
+    </script>
+
+    <!-- =====================================================================
+         قسم التنسيقات المخصصة (Custom CSS):
+         مسؤول عن تثبيت الخلفية (20230513_083352_0000.png) عبر طبقة ثابتة
+         تعمل بكفاءة على جميع الأجهزة والمتصفحات بما فيها iOS Safari وAndroid،
+         وتطبيق تصميم الزجاج الشفاف (Glassmorphism)، وتنسيق الشعارين والحركات.
+         ===================================================================== -->
+    <style>
+        /* إعدادات الجسم الأساسية ومنع التمرير الأفقي */
+        body {
+            background-color: #060814;
+            color: #ffffff;
+            font-family: 'Cairo', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* =================================================================
+           طبقة الخلفية الثابتة (.fixed-bg-layer):
+           - اسم ملف صورة الخلفية المرفوعة في نفس مجلد index.html:
+             20230513_083352_0000.png
+           - استخدام position: fixed; inset: 0; يضمن بقاء الصورة ثابتة
+             تماماً ولا تتحرك مع تمرير المحتوى عبر كافة الأجهزة والمتصفحات.
+           ================================================================= */
+        .fixed-bg-layer {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background-color: #060814;
+            background-image: url('20230513_083352_0000.png');
+            background-position: center center;
+            background-size: cover;
+            background-repeat: no-repeat;
+            transform: translateZ(0);
+            will-change: transform;
+        }
+
+        /* طبقة التظليل الزجاجية الداكنة الخفيفة (.fixed-bg-overlay):
+           تضمن وضوح النصوص والبطاقات الشفافة فوق صورة الخلفية دون إعاقة التفاعل. */
+        .fixed-bg-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+            background: linear-gradient(
+                180deg,
+                rgba(6, 8, 20, 0.45) 0%,
+                rgba(6, 8, 20, 0.58) 55%,
+                rgba(5, 7, 16, 0.72) 100%
+            );
+        }
+
+        /* لوحة زجاجية شفافة بتأثير الضبابية (Frosted Glass) للواجهة، زر واتساب، والإشعار */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+        }
+
+        /* بطاقة الحساب الزجاجية مع تأثير ارتفاع وحواف مضيئة عند التحويم أو اللمس */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+            transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .glass-card:hover {
+            background: rgba(255, 255, 255, 0.095);
+            border-color: rgba(255, 255, 255, 0.3);
+            transform: translateY(-4px);
+            box-shadow: 0 16px 36px rgba(0, 0, 0, 0.42), 0 0 24px rgba(139, 92, 246, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+        }
+
+        /* عرض شعار الاسم (مجرة عراقية) كما هو مرفوع تماماً دون تعديل ألوانه أو إضافة فلاتر */
+        .logo-text-raw {
+            filter: none;
+            mix-blend-mode: normal;
+        }
+
+        /* تنسيق شعار الحقيبة الفضائية داخل الإطار الزجاجي العلوي */
+        .logo-bag-blend {
+            border-radius: 1.25rem;
+            filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.45));
+        }
+
+        /* حركة طفو هادئة ومستمرة لشعار الحقيبة */
+        @keyframes gentleFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+
+        .float-logo {
+            animation: gentleFloat 5s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="relative flex flex-col items-center justify-between selection:bg-violet-500/40 selection:text-white">
+
+    <!-- =====================================================================
+         طبقة الخلفية الثابتة وطبقة التظليل الزجاجية:
+         تعرض الصورة 20230513_083352_0000.png بثبات تام خلف المحتوى المتحرك.
+         الملفات المطلوب رفعها في نفس مجلد index.html على الاستضافة:
+         1) 20230513_083352_0000.png       -> خلفية الموقع الثابتة
+         2) IMG_20230513_084139.png        -> شعار الحقيبة في الأعلى
+         3) Picsart_23-05-11_09-52-58-193.png -> شعار الاسم "مجرة عراقية"
+         ===================================================================== -->
+    <div class="fixed-bg-layer" aria-hidden="true"></div>
+    <div class="fixed-bg-overlay" aria-hidden="true"></div>
+
+    <!-- =====================================================================
+         هالات ضوئية زجاجية خافتة في الخلفية:
+         تضيف عمقاً بصرياً لطيفاً خلف الزجاج دون إعاقة النقر أو اللمس.
+         ===================================================================== -->
+    <div class="fixed inset-0 overflow-hidden pointer-events-none z-[2]" aria-hidden="true">
+        <div class="absolute -top-24 right-[-10%] w-80 h-80 sm:w-[460px] sm:h-[460px] rounded-full bg-indigo-600/15 blur-[110px]"></div>
+        <div class="absolute top-1/3 left-[-12%] w-72 h-72 sm:w-[420px] sm:h-[420px] rounded-full bg-purple-600/15 blur-[110px]"></div>
+        <div class="absolute -bottom-24 right-1/4 w-72 h-72 sm:w-[400px] sm:h-[400px] rounded-full bg-amber-500/10 blur-[110px]"></div>
+    </div>
+
+    <!-- =====================================================================
+         الحاوية الرئيسية للمحتوى (Main Container):
+         تتوسط الشاشة وتتحرك بسلاسة فوق الخلفية الثابتة.
+         ===================================================================== -->
+    <main class="relative z-10 w-full max-w-3xl mx-auto px-4 sm:px-6 pt-12 pb-24 flex flex-col items-center">
+
+        <!-- =================================================================
+             قسم الهوية والشعارات (Header / Brand Identity):
+             1) شعار الحقيبة في الأعلى:
+                - اسم الملف على الاستضافة: IMG_20230513_084139.png
+                - مكان وضعه: خاصية src في وسم <img id="bag-logo-img"> أدناه.
+             2) شعار الاسم ("مجرة عراقية") أسفل الحقيبة مباشرة بحجم أكبر قليلاً:
+                - اسم الملف على الاستضافة: Picsart_23-05-11_09-52-58-193.png
+                - مكان وضعه: خاصية src في وسم <img id="text-logo-img"> أدناه.
+             ================================================================= -->
+        <header class="flex flex-col items-center text-center mb-10 sm:mb-12 w-full">
+
+            <!-- [1] شعار الحقيبة الفضائية في الأعلى (IMG_20230513_084139.png) -->
+            <div class="glass-panel w-28 h-28 sm:w-32 sm:h-32 rounded-[2rem] p-3.5 flex items-center justify-center mb-5 float-logo relative overflow-hidden">
+                <img id="bag-logo-img"
+                     src="IMG_20230513_084139.png"
+                     alt="شعار حقيبة مجرة عراقية"
+                     onerror="this.style.display='none'; document.getElementById('fallback-bag-icon').classList.remove('hidden');"
+                     class="w-full h-full object-contain logo-bag-blend select-none">
+
+                <!-- بديل نظيف يظهر فقط إذا لم يكن ملف الحقيبة موجوداً أثناء المعاينة -->
+                <svg id="fallback-bag-icon" class="hidden w-14 h-14 text-violet-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+                </svg>
+            </div>
+
+            <!-- [2] شعار الاسم "مجرة عراقية" أسفل الحقيبة مباشرة بحجم أكبر قليلاً (Picsart_23-05-11_09-52-58-193.png) -->
+            <div class="w-full max-w-[330px] sm:max-w-[390px] h-20 sm:h-24 flex items-center justify-center mb-2 px-2">
+                <img id="text-logo-img"
+                     src="Picsart_23-05-11_09-52-58-193.png"
+                     alt="مجرة عراقية"
+                     onerror="this.style.display='none'; document.getElementById('fallback-title').classList.remove('hidden');"
+                     class="max-h-full w-auto object-contain rounded-2xl logo-text-raw select-none">
+
+                <!-- بديل نصي يظهر فقط إذا لم يكن ملف شعار الاسم موجوداً أثناء المعاينة -->
+                <h1 id="fallback-title" class="hidden text-3xl sm:text-4xl font-extrabold tracking-tight text-white">مجرة عراقية</h1>
+            </div>
+
+            <!-- العنوان الإنجليزي البسيط أسفل شعار الاسم -->
+            <p class="text-xs sm:text-sm font-semibold tracking-[0.24em] text-slate-300/75 uppercase" dir="ltr">
+                MJRA IRAQI
+            </p>
+        </header>
+
+        <!-- =================================================================
+             قسم شبكة حسابات إنستغرام الثمانية (#accounts-grid):
+             حاوية شبكية متجاوبة تُملأ تلقائياً ببطاقات الحسابات الثمانية
+             (عمود واحد على الجوال وعمودان على الشاشات الأكبر).
+             ================================================================= -->
+        <section id="accounts-grid" aria-label="حسابات مجرة عراقية على إنستغرام" class="w-full grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
+            <!-- يتم توليد بطاقات الحسابات الثمانية هنا عبر JavaScript -->
+        </section>
+
+    </main>
+
+    <!-- =====================================================================
+         زر واتساب الزجاجي العائم:
+         يعرض أيقونة واتساب فقط بدون إظهار نص رقم الهاتف على الشاشة،
+         ويربط مباشرة برقم الواتساب (9647803267108).
+         ===================================================================== -->
+    <a href="https://wa.me/9647803267108"
+       target="_blank"
+       rel="noopener noreferrer"
+       aria-label="تواصل عبر واتساب"
+       title="تواصل عبر واتساب"
+       class="fixed bottom-5 left-5 z-40 glass-panel w-14 h-14 rounded-2xl flex items-center justify-center text-emerald-400 hover:text-white hover:bg-emerald-500/25 hover:border-emerald-400/50 transition-all duration-300 hover:scale-110 active:scale-95 shadow-xl">
+        <svg class="w-7 h-7 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zm-3.423-14.416c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm.029 18.88c-1.161 0-2.305-.292-3.318-.844l-3.677.964.984-3.595c-.607-1.052-.927-2.246-.926-3.468.001-3.825 3.113-6.937 6.937-6.937 1.856.001 3.598.723 4.907 2.034 1.31 1.311 2.031 3.054 2.03 4.908-.001 3.825-3.113 6.938-6.937 6.938z"/>
+        </svg>
+    </a>
+
+    <!-- =====================================================================
+         إشعار النسخ الزجاجي (#toast):
+         يظهر لفترة وجيزة في أسفل اليمين عند نسخ أي يوزر من الحسابات.
+         ===================================================================== -->
+    <div id="toast" role="status" aria-live="polite" class="fixed bottom-6 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="glass-panel px-4 py-2.5 rounded-2xl flex items-center gap-2.5 text-xs sm:text-sm font-semibold text-white">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span id="toast-text"></span>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         قسم البرمجة التفاعلية (JavaScript):
+         1) تعريف مصفوفة الحسابات الثمانية لإنستغرام.
+         2) renderAccounts(): توليد بطاقات الحسابات داخل #accounts-grid.
+         3) showToast(message): إظهار إشعار النسخ الزجاجي وإخفاؤه تلقائياً.
+         4) copyUsername(event, username): نسخ اليوزر إلى الحافظة بأمان.
+         ===================================================================== -->
+    <script>
+        /* مصفوفة حسابات إنستغرام الثمانية لعلامة مجرة عراقية */
+        const accounts = [
+            {
+                username: 'mjra.iraqi',
+                titleAr: 'مجرة عراقية',
+                titleEn: 'Mjra Iraqi',
+                tag: 'الحساب الرسمي',
+                icon: `<svg class="w-5 h-5 text-violet-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>`
+            },
+            {
+                username: 'mjra.almohsen',
+                titleAr: 'مجرة عراقية',
+                titleEn: 'Almohsen',
+                tag: 'المؤسس',
+                icon: `<svg class="w-5 h-5 text-sky-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>`
+            },
+            {
+                username: 'mjra.shop',
+                titleAr: 'مجرة عراقية',
+                titleEn: 'Mjra Shop',
+                tag: 'المتجر',
+                icon: `<svg class="w-5 h-5 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>`
+            },
+            {
+                username: 'mjra.ai',
+                titleAr: 'مجرة عراقية',
+                titleEn: 'Mjra Ai',
+                tag: 'الذكاء الاصطناعي',
+                icon: `<svg class="w-5 h-5 text-cyan-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>`
+            },
+            {
+                username: 'mjra.barmej',
+                titleAr: 'مجرة عراقية',
+                titleEn: 'Mjra Barmej',
+                tag: 'البرمجة والتقنية',
+                icon: `<svg class="w-5 h-5 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>`
+            },
+            {
+                username: 'mjra.book',
+                titleAr: 'مجرة عراقية',
+                titleEn: 'Mjra Book',
+                tag: 'الكتب والمكتبة',
+                icon: `<svg class="w-5 h-5 text-orange-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>`
+            },
+            {
+                username: 'mjra.cinema',
+                titleAr: 'مجرة عراقية',
+                titleEn: 'Mjra Cinema',
+                tag: 'السينما',
+                icon: `<svg class="w-5 h-5 text-rose-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z"/></svg>`
+            },
+            {
+                username: 'mjra.games',
+                titleAr: 'مجرة عراقية',
+                titleEn: 'Mjra Games',
+                tag: 'الألعاب',
+                icon: `<svg class="w-5 h-5 text-fuchsia-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"/></svg>`
+            }
+        ];
+
+        /* دالة renderAccounts: بناء بطاقات الحسابات الثمانية وإدراجها داخل العنصر #accounts-grid */
+        function renderAccounts() {
+            const grid = document.getElementById('accounts-grid');
+            if (!grid) return;
+
+            grid.innerHTML = accounts.map(acc => `
+                <div class="glass-card rounded-2xl p-4 flex items-center justify-between gap-3 group relative">
+                    <!-- رابط مباشر لفتح حساب إنستغرام في تبويب جديد -->
+                    <a href="https://instagram.com/${acc.username}"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="flex items-center gap-3.5 flex-1 min-w-0">
+                        <!-- أيقونة القسم داخل إطار زجاجي -->
+                        <div class="w-12 h-12 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0 group-hover:scale-105 group-hover:bg-white/10 transition">
+                            ${acc.icon}
+                        </div>
+
+                        <!-- اسم الحساب، اسم المستخدم (اليوزر)، والتصنيف -->
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center gap-2 mb-0.5">
+                                <span class="text-sm sm:text-base font-bold text-white truncate">${acc.titleAr} | ${acc.titleEn}</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-xs text-slate-300/80">
+                                <span dir="ltr" class="font-mono text-violet-200/90 truncate">@${acc.username}</span>
+                                <span class="text-white/20">•</span>
+                                <span class="text-slate-400 truncate">${acc.tag}</span>
+                            </div>
+                        </div>
+                    </a>
+
+                    <!-- زر نسخ اليوزر إلى الحافظة -->
+                    <button type="button"
+                            onclick="copyUsername(event, '${acc.username}')"
+                            title="نسخ اليوزر"
+                            aria-label="نسخ ${acc.username}"
+                            class="relative z-10 p-2.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-slate-300 hover:text-white transition active:scale-90 shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                        </svg>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        /* دالة showToast: إظهار رسالة إشعار زجاجية مؤقتة في أسفل اليمين */
+        let toastTimer;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const toastText = document.getElementById('toast-text');
+            if (!toast || !toastText) return;
+
+            toastText.textContent = message;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2200);
+        }
+
+        /* دالة copyUsername: نسخ اسم المستخدم إلى الحافظة دون فتح رابط الحساب بالخطأ */
+        function copyUsername(event, username) {
+            event.preventDefault();
+            event.stopPropagation();
+
+            const temp = document.createElement('textarea');
+            temp.value = username;
+            temp.style.position = 'fixed';
+            temp.style.opacity = '0';
+            document.body.appendChild(temp);
+            temp.select();
+
+            try {
+                document.execCommand('copy');
+                showToast(`تم نسخ @${username}`);
+            } catch (err) {
+                showToast('تعذر النسخ');
+            } finally {
+                document.body.removeChild(temp);
+            }
+        }
+
+        /* تشغيل بناء شبكة الحسابات الثمانية عند تحميل الصفحة */
+        renderAccounts();
+    </script>
+</body>
+</html>

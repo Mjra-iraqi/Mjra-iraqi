@@ -246,7 +246,7 @@
          1) تعريف مصفوفة الحسابات الثمانية لإنستغرام.
          2) renderAccounts(): توليد بطاقات الحسابات داخل #accounts-grid.
          3) showToast(message): إظهار إشعار النسخ الزجاجي وإخفاؤه تلقائياً.
-         4) copyUsername(event, username): نسخ اليوزر إلى الحافظة بأمان.
+         4) copyUsername(event, username): نسخ اسم المستخدم فقط إلى الحافظة بأمان.
          ===================================================================== -->
     <script>
         /* مصفوفة حسابات إنستغرام الثمانية لعلامة مجرة عراقية */
@@ -339,10 +339,11 @@
                         </div>
                     </a>
 
-                    <!-- زر نسخ اليوزر إلى الحافظة -->
+                    <!-- زر نسخ اسم المستخدم فقط إلى الحافظة -->
                     <button type="button"
-                            onclick="copyUsername(event, '${acc.username}')"
-                            title="نسخ اليوزر"
+                            data-username="${acc.username}"
+                            onclick="copyUsername(event, this.dataset.username)"
+                            title="نسخ اسم المستخدم"
                             aria-label="نسخ ${acc.username}"
                             class="relative z-10 p-2.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-slate-300 hover:text-white transition active:scale-90 shrink-0">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -371,25 +372,48 @@
             }, 2200);
         }
 
-        /* دالة copyUsername: نسخ اسم المستخدم إلى الحافظة دون فتح رابط الحساب بالخطأ */
-        function copyUsername(event, username) {
-            event.preventDefault();
-            event.stopPropagation();
-
+        /* دالة fallbackCopy: نسخ نص خام عبر عنصر مؤقت عند تعذر Clipboard API */
+        function fallbackCopy(text) {
             const temp = document.createElement('textarea');
-            temp.value = username;
+            temp.value = text;
+            temp.setAttribute('readonly', '');
             temp.style.position = 'fixed';
             temp.style.opacity = '0';
             document.body.appendChild(temp);
             temp.select();
 
             try {
-                document.execCommand('copy');
-                showToast(`تم نسخ @${username}`);
+                return document.execCommand('copy');
             } catch (err) {
-                showToast('تعذر النسخ');
+                return false;
             } finally {
                 document.body.removeChild(temp);
+            }
+        }
+
+        /* دالة copyUsername: نسخ اسم المستخدم فقط (بدون @ أو أي نص إضافي) إلى الحافظة */
+        async function copyUsername(event, username) {
+            event.preventDefault();
+            event.stopPropagation();
+
+            const rawUsername = String(username).trim().replace(/^@+/, '');
+            let copied = false;
+
+            if (navigator.clipboard && window.isSecureContext) {
+                try {
+                    await navigator.clipboard.writeText(rawUsername);
+                    copied = true;
+                } catch (err) {
+                    copied = fallbackCopy(rawUsername);
+                }
+            } else {
+                copied = fallbackCopy(rawUsername);
+            }
+
+            if (copied) {
+                showToast(`تم نسخ ${rawUsername}`);
+            } else {
+                showToast('تعذر النسخ');
             }
         }
 
